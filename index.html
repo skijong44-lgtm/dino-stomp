@@ -206,7 +206,7 @@ const MODEL={// 이름: [파일, 크기, 만드는 클래스, 설정]
 const made={};
 async function getVision(names,optional=[]){loaded=0;const need=names.filter(n=>!made[n]),tot=need.reduce((a,n)=>a+MODEL[n][1],0)||1,M=await import(new URL('vision/vision_bundle.js',document.baseURI).href);
  const buf=await Promise.all(need.map(n=>bytes(MODEL[n][0],tot))),fs={wasmLoaderPath:'vision/vision_wasm_internal.js',wasmBinaryPath:'vision/vision_wasm_internal.wasm'};
- for(let i=0;i<need.length;i++){const n=need[i];for(const delegate of window.__cpu?['CPU']:['GPU','CPU'])try{made[n]=await M[MODEL[n][2]].createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf[i].slice(),delegate},runningMode:'IMAGE',...MODEL[n][3]});break}catch(e){console.warn(n,e);if(delegate==='CPU'&&!optional.includes(n))throw e}}
+ for(let i=0;i<need.length;i++){const n=need[i];for(const delegate of window.__cpu||n==='find'?['CPU']:['GPU','CPU'])try{made[n]=await M[MODEL[n][2]].createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf[i].slice(),delegate},runningMode:'IMAGE',...MODEL[n][3]});break}catch(e){console.warn(n,e);if(delegate==='CPU'&&!optional.includes(n))throw e}}
  return{...made}}
 function stop(){session++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;engine='';prev=null;lock?.release?.().catch(()=>{});lock=null}
 async function openCam(){stop();const me=session;
