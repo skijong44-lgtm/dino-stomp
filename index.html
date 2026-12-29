@@ -139,7 +139,9 @@ let maybe=null;
 function boxOf(d){const vw=vid.videoWidth,vh=vid.videoHeight,V=d.L.filter((q,i)=>i===0||i>10&&q.visibility>.4).map(q=>[clamp(q.x,-.1,1.1)*vw,clamp(q.y,-.1,1.1)*vh]),xs=V.map(a=>a[0]),ys=V.map(a=>a[1]);
  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)-d.z*.55,y1=Math.max(...ys);const w=Math.max(x1-x0+d.z*.7,d.z*1.5),h=Math.max(y1-y0,d.z*2)*1.15;return{x:(x0+x1)/2,y:(y0+y1)/2,w,h,s:Math.max(w,h)*1.12}}
 function take(p,d,t){p.cx=d.cx;p.cy=d.cy;p.cz=d.z;p.box=boxOf(d);body(p,d.L,d.w,t)}
-function findPeople(v,t){const R=(v.find.detect(vid).detections||[]).map(d=>d.boundingBox).filter(b=>b.height>vid.videoHeight*.16).sort((a,b)=>b.width*b.height-a.width*a.height).slice(0,6);
+let heavy=-1e9;
+function findPeople(v,t){const deep=t-heavy>(P.some(p=>live(p,t))?4000:1500);if(deep)heavy=t;// 무거운 사람 찾기는 가끔만
+ const R=!deep?[]:(v.find.detect(vid).detections||[]).map(d=>d.boundingBox).filter(b=>b.height>vid.videoHeight*.16).sort((a,b)=>b.width*b.height-a.width*a.height).slice(0,6);
  let tries=0;const full=()=>P.filter(p=>live(p,t)).length>=MAX,add=d=>{if(!d||P.some(p=>live(p,t)&&same(p,d)))return false;
   const old=P.filter(p=>!live(p,t)&&p.cx!==undefined).sort((a,b)=>hyp(a.cx-d.cx,a.cy-d.cy)-hyp(b.cx-d.cx,b.cy-d.cy))[0];// 잠깐 나갔다 온 사람은 점수를 이어 줌
   take(old||(P.length<MAX?player():P.reduce((a,b)=>a.T.seen<b.T.seen?a:b)),d,performance.now());return true};
@@ -206,7 +208,7 @@ const MODEL={// 이름: [파일, 크기, 만드는 클래스, 설정]
 const made={};
 async function getVision(names,optional=[]){loaded=0;const need=names.filter(n=>!made[n]),tot=need.reduce((a,n)=>a+MODEL[n][1],0)||1,M=await import(new URL('vision/vision_bundle.js',document.baseURI).href);
  const buf=await Promise.all(need.map(n=>bytes(MODEL[n][0],tot))),fs={wasmLoaderPath:'vision/vision_wasm_internal.js',wasmBinaryPath:'vision/vision_wasm_internal.wasm'};
- for(let i=0;i<need.length;i++){const n=need[i];for(const delegate of window.__cpu||n==='find'?['CPU']:['GPU','CPU'])try{made[n]=await M[MODEL[n][2]].createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf[i].slice(),delegate},runningMode:'IMAGE',...MODEL[n][3]});break}catch(e){console.warn(n,e);if(delegate==='CPU'&&!optional.includes(n))throw e}}
+ for(let i=0;i<need.length;i++){const n=need[i];for(const delegate of window.__cpu?['CPU']:['GPU','CPU'])try{made[n]=await M[MODEL[n][2]].createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf[i].slice(),delegate},runningMode:'IMAGE',...MODEL[n][3]});break}catch(e){console.warn(n,e);if(delegate==='CPU'&&!optional.includes(n))throw e}}
  return{...made}}
 function stop(){session++;stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;engine='';prev=null;lock?.release?.().catch(()=>{});lock=null}
 async function openCam(){stop();const me=session;
