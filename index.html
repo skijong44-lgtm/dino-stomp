@@ -15,11 +15,11 @@ button:focus-visible{outline:4px solid #2b6cff;outline-offset:2px}
 #home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(20px,4vh) 16px;overflow:auto;gap:12px}
 h1{font-size:clamp(36px,8vmin,72px);line-height:1.05;margin:0;font-weight:400;color:#fff6e6;-webkit-text-stroke:9px #5a1f2c;paint-order:stroke fill}
 #home p{margin:8px auto 0;width:fit-content;background:#fff6e6e6;border-radius:12px;padding:2px 12px}
-#go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:560px}
+#go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;width:100%;max-width:560px}
 #go button{flex:1 1 200px;font-size:21px;padding:12px 18px;background:#fff6e6}
 #go #start{background:#e8402f;color:#fff}#go #brush{background:#1689c9;color:#fff}
 #msg{background:#fff6e6;border-radius:16px;padding:10px 16px;max-width:560px;margin:0}
-#priv{flex:none;margin:0 auto!important;font-size:15px}
+#go::after{content:"";flex-basis:100%;order:1}#priv{order:2;flex:none;margin:0 auto!important;font-size:15px}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;transition:opacity .3s}
 #bar.off{opacity:0;pointer-events:none}
 #bar button{background:#fff6e6;padding:4px 14px}#bar button[aria-pressed=true]{background:#ffd23e}
@@ -290,7 +290,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-lt)/1000,dt=Math.min
  if(mode==='brush')return brushFrame(t,dt);
  const z=Math.min(W*.075,H*.08),n=Math.max(1,P.filter(p=>p.S.dino&&seen(p,t)).length);
  if(mode==='home'){const flat=W>H&&H<=520,h=Math.min(H*.4,W*.52),i=t/420,kind=KINDS[(KINDS.indexOf(first)+Math.floor(t/5000))%5];Dino3D.setPx(unit(kind,H*.6)*2.55*DPR());g.drawImage(forest,0,0,W,H);
-  Dino3D.dino(g,kind,flat?W*.23:W/2,flat?H*.9:H*.84-Math.min(120,H*.1),unit(kind,flat?Math.min(H*.56,W*.27):h*.92),.9,.9-clamp(Math.sin(t/1300)*2.2)*.8,{t,lift:[clamp(Math.sin(i)),clamp(-Math.sin(i))],arm:.4,mouth:clamp(Math.sin(t/900)*2-1)});return}
+  Dino3D.dino(g,kind,flat?W*.23:W/2,flat?H*.9:Math.min(H*.8,$('go').offsetTop-H*.02),unit(kind,flat?Math.min(H*.56,W*.27):h*.92),.9,.9-clamp(Math.sin(t/1300)*2.2)*.8,{t,lift:[clamp(Math.sin(i)),clamp(-Math.sin(i))],arm:.4,mouth:clamp(Math.sin(t/900)*2-1)});return}
  if(P.some(p=>p.S.dino))quality(raw);
  Dino3D.setPx(Math.max(...P.map(p=>unit(p.kind,Math.min(p.B.h||0,H/SZ[p.kind].k))),1)*2.55*DPR()*q3/Math.sqrt(n));
  if(mode==='demo'&&P[0]){const T=P[0].T;T.x=tapX??W/2;T.foot=H*.86;T.h=Math.min(H*.5,W*.6);T.seen=t}
@@ -372,7 +372,7 @@ $('brush').onclick=startBrush;$('again').onclick=()=>{const f=BR.finger;const ke
 let rub=null;cv.addEventListener('pointerdown',e=>{if(mode==='brush'){wake();rub=[e.clientX,e.clientY,performance.now()]}});addEventListener('pointerup',()=>{rub=null;BR.tdx=BR.tdy=0});
 cv.addEventListener('pointermove',e=>{if(mode!=='brush'||!BR.finger||!rub)return;const t=performance.now(),dt=Math.max(.008,(t-rub[2])/1000),dx=(e.clientX-rub[0])/BR.fh,dy=(e.clientY-rub[1])/BR.fh;BR.sp=mix(BR.sp,hyp(dx,dy)/dt,.25);BR.tdx=clamp((e.clientX-BR.cx)/BR.fh*.28,-.07,.07);BR.tdy=clamp((BR.tdy||0)-dy*.2,-.03,.03);if(Math.abs(dx)>.002)BR.side=e.clientX>=BR.cx?1:-1;rub=[e.clientX,e.clientY,t]});
 brushReset();
-resize();requestAnimationFrame(frame);document.fonts?.load('20px Jua').catch(()=>{});
+try{resize();requestAnimationFrame(frame)}catch(e){console.warn(e);say('이 브라우저는 3D 그림을 보여줄 수 없어요. 핸드폰의 사파리나 크롬 최신 버전에서 열어 주세요.')}document.fonts?.load('20px Jua').catch(()=>{});
 KINDS.forEach((k,i)=>setTimeout(()=>Dino3D.warm(k),500+i*450));['meat','leaf','grass'].forEach((k,i)=>setTimeout(()=>Dino3D.food(k),2900+i*250));
 window.__t={BR,g,Dino3D,unit,get P(){return P},get foods(){return foods},get engine(){return engine},get q3(){return q3},get ms(){return det1},become};
 }
